@@ -1,0 +1,16 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editors
+.vscode/
+.idea/
+*.swp
+
+# Local environment and Claude overrides
+.env
+.env.*
+CLAUDE.local.md
+
+# Tooling caches
+node_modules/

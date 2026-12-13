@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check index.html
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # The site is one self-contained index.html with no package.json, so
+      # these checks use Node built-ins only: no dependencies to install.
+      - name: Syntax-check inline scripts
+        run: |
+          mkdir -p "$RUNNER_TEMP/inline"
+          node -e '
+            const fs = require("fs");
+            const html = fs.readFileSync("index.html", "utf8");
+            const re = /<script>([\s\S]*?)<\/script>/g;
+            let m, i = 0;
+            while ((m = re.exec(html))) fs.writeFileSync(`${process.argv[1]}/inline-${i++}.js`, m[1]);
+            if (i === 0) { console.error("No inline scripts found"); process.exit(1); }
+            console.log(`Extracted ${i} inline script(s)`);
+          ' "$RUNNER_TEMP/inline"
+          for f in "$RUNNER_TEMP"/inline/*.js; do node --check "$f"; done
+
+      - name: Check every product has a valid status
+        run: |
+          node -e '
+            const html = require("fs").readFileSync("index.html", "utf8");
+            const statuses = [...html.matchAll(/status:\s*"([^"]+)"/g)].map(m => m[1]);
+            const bad = statuses.filter(s => !["live", "dev", "soon"].includes(s));
+            if (statuses.length === 0) { console.error("No products found"); process.exit(1); }
+            if (bad.length) { console.error(`Invalid status values: ${bad.join(", ")}`); process.exit(1); }
+            console.log(`${statuses.length} products, all statuses valid`);
+          '
+
+      - name: Check referenced assets exist
+        run: |
+          missing=0
+          for f in $(grep -oE 'assets/[A-Za-z0-9._-]+' README.md index.html | cut -d: -f2 | sort -u); do
+            [ -f "$f" ] || { echo "Missing: $f"; missing=1; }
+          done
+          exit $missing
