@@ -478,6 +478,23 @@
 </div>
 
 <script>
+/**
+ * A product shown in the catalogue. Edit this array, not the markup:
+ * the grid and the filter bar are both rendered from it.
+ *
+ * @typedef {Object} Product
+ * @property {string}   name     Product name, shown as the card heading.
+ * @property {string}   cat      Category: shown on the card and used by the filter bar.
+ * @property {string}   tagline  One-line pitch under the name.
+ * @property {string}   desc     Short description paragraph.
+ * @property {string}   [url]    Public site. Only set when it works ("live" needs one).
+ * @property {string}   [github] Source repository.
+ * @property {string[]} stack    Technologies, rendered as chips.
+ * @property {"live"|"dev"|"soon"} status  live = working public URL, dev = repo
+ *   but no public site, soon = nothing public yet.
+ */
+
+/** @type {Product[]} */
 const products = [
   {
     name: "Trackaru",
@@ -601,8 +618,11 @@ const products = [
   }
 ];
 
+/** Human-readable label for each product status. */
 const STATUS = { live: "Live", dev: "In development", soon: "Coming soon" };
 
+/* Render every product card, then the colophon card last. Product data is
+   authored in this file, so interpolating it into HTML is safe here. */
 document.getElementById("grid").innerHTML = products.map((p, i) => {
   const links = [
     p.url    ? `<a class="btn filled small" href="${p.url}" target="_blank" rel="noopener">Visit</a>` : "",
@@ -646,7 +666,12 @@ filters.addEventListener("click", e => {
   sizeColophon();
 });
 
-/* The colophon card absorbs whatever is left of the last grid row */
+/**
+ * Stretch the colophon card across whatever is left of the last grid row,
+ * so the grid never ends ragged. When the row is already full, it takes a
+ * whole row of its own. Re-run on resize and after filtering, since both
+ * change the column count or the number of visible cards.
+ */
 function sizeColophon() {
   const grid = document.getElementById("grid");
   const colophon = grid.querySelector(".colophon");
@@ -661,21 +686,29 @@ sizeColophon();
 /* Theme toggle — follows system until the visitor chooses, then persists */
 const toggle = document.getElementById("themeToggle");
 const sysDark = window.matchMedia("(prefers-color-scheme: dark)");
+/**
+ * The theme in effect: the visitor's saved choice, else the system preference.
+ * @returns {"dark"|"light"}
+ */
 function currentTheme() {
   return document.documentElement.dataset.theme || (sysDark.matches ? "dark" : "light");
 }
+/** Label the toggle with the theme it switches *to*. */
 function labelToggle() {
   toggle.textContent = currentTheme() === "dark" ? "Light" : "Dark";
 }
 toggle.addEventListener("click", () => {
   const next = currentTheme() === "dark" ? "light" : "dark";
   document.documentElement.dataset.theme = next;
+  // localStorage throws in some private modes; the toggle still works for this visit.
   try { localStorage.setItem("showcash-theme", next); } catch (e) {}
   labelToggle();
 });
 sysDark.addEventListener("change", labelToggle);
 labelToggle();
 
+/* Scroll-in reveal: each card fades in once, staggered by its column (3 steps
+   of 70ms) so a row arrives left to right. Reduced-motion is handled in CSS. */
 const cards = document.querySelectorAll(".card");
 const io = new IntersectionObserver(entries => {
   entries.forEach(e => {
