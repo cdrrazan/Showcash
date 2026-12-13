@@ -9,6 +9,8 @@
 [![X](https://img.shields.io/badge/X-@cdrrazan-0b0b0c?style=flat-square&labelColor=1e1e20&color=c8a978)](https://x.com/cdrrazan)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-cdrrazan-0b0b0c?style=flat-square&labelColor=1e1e20&color=c8a978)](https://www.linkedin.com/in/cdrrazan)
 [![Writing](https://img.shields.io/badge/Writing-dev.to-0b0b0c?style=flat-square&labelColor=1e1e20&color=c8a978)](https://dev.to/cdrrazan)
+[![CI](https://img.shields.io/github/actions/workflow/status/cdrrazan/Showcash/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/cdrrazan/Showcash/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-0b0b0c?style=flat-square&labelColor=1e1e20&color=c8a978)](LICENSE)
 
 <br>
 
@@ -59,6 +61,22 @@ open index.html          # just open it
 python3 -m http.server   # …or serve it → http://localhost:8000
 ```
 
+There is no test suite. CI ([`ci.yml`](.github/workflows/ci.yml)) syntax-checks
+the inline scripts with `node --check`, validates every product `status`, and
+confirms referenced images exist in `assets/`.
+
+## Adding a product
+
+Edit the `products` array in the `<script>` block of `index.html`; the grid
+and the category filters render from it. Each entry takes `name`, `cat`,
+`tagline`, `desc`, `stack` and `status`, plus optional `url` and `github`.
+
+| Status | Meaning |
+|---|---|
+| `live` | Has a working public URL |
+| `dev` | Repo exists, no public site yet |
+| `soon` | Nothing public yet |
+
 ## Design notes
 
 - **Material 3** — navy blue tonal palette, rounded surface cards in a
@@ -70,6 +88,28 @@ python3 -m http.server   # …or serve it → http://localhost:8000
 - **Quiet motion** — staggered scroll reveals via `IntersectionObserver`,
   understated hover states, full `prefers-reduced-motion` support
 - **Zero dependencies** — plain HTML, CSS and vanilla JS
+
+## Project structure
+
+```
+index.html        The whole site: markup, CSS and JS inline
+assets/           README banner and preview screenshots
+.github/          CI workflow, Dependabot, issue/PR templates, CODEOWNERS
+CHANGELOG.md      Notable changes (Keep a Changelog)
+CONTRIBUTING.md   How to propose changes
+CLAUDE.md         Guidance for AI coding assistants
+```
+
+## Contributing
+
+Fixes for typos, broken links, accessibility or rendering bugs are welcome.
+See [CONTRIBUTING.md](CONTRIBUTING.md) and the
+[Code of Conduct](CODE_OF_CONDUCT.md). Security issues go through
+[SECURITY.md](SECURITY.md), not public issues.
+
+## License
+
+[MIT](LICENSE) © Rajan Bhattarai
 
 <br>
 
